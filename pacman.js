@@ -699,10 +699,21 @@ Pacman.Audio = function(game) {
 
         var f = files[name] = document.createElement("audio");
 
-        progressEvents[name] = function(event) { progress(event, name, cb); };
+        // Algunos celulares no avisan cuando el sonido está listo: se sigue de todas formas
+        var ready  = false,
+            finish = function() { 
+                if (!ready) { 
+                    ready = true; 
+                    cb(); 
+                } 
+            };
+        window.setTimeout(finish, 1500);
+        f.addEventListener("error", finish, true);
+
+        progressEvents[name] = function(event) { progress(event, name, finish); };
         
         f.addEventListener("canplaythrough", progressEvents[name], true);
-        f.setAttribute("preload", "true");
+        f.setAttribute("preload", "auto");
         f.setAttribute("autobuffer", "true");
         f.setAttribute("src", path);
         f.pause();        
@@ -901,8 +912,8 @@ var PACMAN = (function () {
 
         ctx.fillStyle = "#FFFF00";
         ctx.font      = "14px BDCartoonShoutRegular";
-        ctx.fillText("Score: " + user.theScore(), 30, textBase);
-        ctx.fillText("Level: " + level, 260, textBase);
+        ctx.fillText("Puntos: " + user.theScore(), 30, textBase);
+        ctx.fillText("Nivel: " + level, 260, textBase);
     }
 
     function redrawBlock(pos) {
@@ -968,7 +979,7 @@ var PACMAN = (function () {
         } else if (state === WAITING && stateChanged) {            
             stateChanged = false;
             map.draw(ctx);
-            dialog("Preciona N para comenzar");            
+            dialog("Toca Jugar");            
         } else if (state === EATEN_PAUSE && 
                    (tick - timerStart) > (Pacman.FPS / 3)) {
             map.draw(ctx);
@@ -1081,7 +1092,7 @@ var PACMAN = (function () {
         
     function loaded() {
 
-        dialog("Preciona N para comezar");
+        dialog("Toca Jugar");
         
         document.addEventListener("keydown", keyDown, true);
         document.addEventListener("keypress", keyPress, true); 
